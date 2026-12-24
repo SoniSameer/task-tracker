@@ -26,7 +26,7 @@ pipeline {
         sh 'kind load docker-image $IMAGE --name learning'
         sh 'sed -i "s|image: task-tracker:.*|image: $IMAGE|" k8s/deployment.yaml'
         sh 'kubectl apply -f k8s/'
-        sh 'kubectl rollout status deployment/task-tracker --timeout=120s'
+        sh 'kubectl rollout status deployment/task-tracker --timeout=120s || (kubectl rollout undo deployment/task-tracker && exit 1)'
       }
     }
   }
