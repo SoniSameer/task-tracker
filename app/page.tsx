@@ -9,7 +9,7 @@ export default function Home() {
 
   return (
     <main className="mx-auto max-w-md p-8">
-      <h1 className="mb-4 text-2xl font-bold">Task Tracker</h1>
+      <h1 className="mb-4 text-2xl font-bold">My Task Tracker</h1>
 
       <form
         className="mb-4 flex gap-2"
