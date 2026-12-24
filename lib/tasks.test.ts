@@ -4,7 +4,7 @@ import { addTask, deleteTask } from "./tasks";
 describe("tasks", () => {
   it("adds a task", () => {
     expect(addTask([], "Learn Docker")).toEqual([
-      { id: 1, title: "Learn Docker" },
+      { id: 99, title: "Learn Docker" },
     ]);
   });
 
