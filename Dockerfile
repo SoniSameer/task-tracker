@@ -9,6 +9,11 @@ FROM deps AS builder
 COPY . .
 RUN npm run build
 
+# Stage for browser tests
+FROM deps AS e2e
+RUN npx playwright install --with-deps chromium
+COPY . .
+
 # Stage 3: keep only what's needed to run
 FROM node:26-slim AS runner
 WORKDIR /app
