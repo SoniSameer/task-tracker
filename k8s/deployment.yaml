@@ -14,7 +14,7 @@ spec:
     spec:
       containers:
         - name: task-tracker
-          image: task-tracker:v1
+          image: isameersoni/task-tracker:v2
           ports:
             - containerPort: 3000
           readinessProbe:
