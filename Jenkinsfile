@@ -23,10 +23,22 @@ pipeline {
     }
     stage('Deploy') {
       steps {
-        sh 'kind load docker-image $IMAGE --name learning'
-        sh 'sed -i "s|image: task-tracker:.*|image: $IMAGE|" k8s/deployment.yaml'
-        sh 'kubectl apply -f k8s/'
-        sh 'kubectl rollout status deployment/task-tracker --timeout=120s || (kubectl rollout undo deployment/task-tracker && exit 1)'
+        withCredentials([sshUserPrivateKey(credentialsId: 'ec2-ssh-key', keyFileVariable: 'KEY')]) {
+          sh '''
+            set -e
+            OPTS="-i $KEY -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile=/var/jenkins_home/known_hosts"
+
+            # 1. send the image
+            docker save $IMAGE | ssh $OPTS ubuntu@$EC2_HOST "sudo k3s ctr images import -"
+
+            # 2. put the new version number in the YAML and send the files
+            sed -i "s|image: task-tracker:.*|image: $IMAGE|" k8s/deployment.yaml
+            scp $OPTS k8s/*.yaml ubuntu@$EC2_HOST:k8s/
+
+            # 3. switch over, and go back if it fails
+            ssh $OPTS ubuntu@$EC2_HOST "sudo k3s kubectl apply -f k8s/ && { sudo k3s kubectl rollout status deployment/task-tracker --timeout=120s || { sudo k3s kubectl rollout undo deployment/task-tracker; exit 1; }; }"
+          '''
+        }
       }
     }
   }
